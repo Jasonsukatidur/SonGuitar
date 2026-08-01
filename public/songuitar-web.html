@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SonGuitar — Katalog & Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --walnut-dark:#241811;
+    --walnut:#3a2a1c;
+    --paper:#f2e8d5;
+    --paper-dim:#e6d8bd;
+    --brass:#c08a34;
+    --brass-bright:#e0a94a;
+    --sunburst:#a8402f;
+    --pine:#3f5d4f;
+    --ink:#241811;
+    --ink-soft:#6b5a45;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(192,138,52,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(63,93,79,0.06), transparent 40%);
+  }
+
+  /* Fret-line divider motif: bars spaced like a fretboard (closer together toward the end) */
+  .frets{
+    display:flex;
+    align-items:stretch;
+    height:14px;
+    margin:0 auto;
+    max-width:1100px;
+    padding:0 32px;
+  }
+  .frets span{ flex:1; border-right:2px solid var(--walnut); opacity:.25; }
+  .frets span:nth-child(1){flex:2.2;} .frets span:nth-child(2){flex:1.9;}
+  .frets span:nth-child(3){flex:1.6;} .frets span:nth-child(4){flex:1.35;}
+  .frets span:nth-child(5){flex:1.15;} .frets span:nth-child(6){flex:1;}
+  .frets span:nth-child(7){flex:0.88;} .frets span:last-child{border-right:none;}
+
+  header{
+    background:var(--walnut-dark);
+    color:var(--paper);
+    padding:38px 32px 26px;
+  }
+  header .inner{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+  .headstock-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:6px;}
+  h1{font-family:'Fraunces',serif;font-size:44px;font-weight:600;margin:0;letter-spacing:-0.5px;}
+  header p{color:var(--paper-dim);margin:6px 0 0;font-size:15px;max-width:460px;}
+  .status-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 14px;border-radius:999px;
+    border:1px solid rgba(242,232,213,0.25); color:var(--paper-dim); display:inline-flex; align-items:center; gap:8px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--sunburst);}
+  .dot.live{background:var(--pine);}
+
+  nav{max-width:1100px;margin:26px auto 0;padding:0 32px;display:flex;gap:8px;}
+  .tab{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.04em;
+    padding:10px 18px;border:1px solid var(--walnut);background:transparent;color:var(--ink-soft);
+    cursor:pointer;border-radius:6px 6px 0 0;border-bottom:none;
+  }
+  .tab.active{background:var(--paper);color:var(--ink);font-weight:600;border-color:var(--walnut);}
+
+  main{max-width:1100px;margin:0 auto;padding:28px 32px 80px;}
+  section{display:none;}
+  section.active{display:block;}
+
+  .panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+  .panel-title h2{font-family:'Fraunces',serif;font-size:26px;margin:0;font-weight:600;}
+  .panel-title .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:2px;}
+
+  button.primary{
+    background:var(--brass);color:var(--walnut-dark);border:none;padding:11px 20px;border-radius:6px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s;
+  }
+  button.primary:hover{background:var(--brass-bright);}
+  button.ghost{
+    background:transparent;border:1px solid var(--walnut);color:var(--ink);padding:9px 16px;border-radius:6px;
+    font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  button.ghost:hover{background:var(--paper-dim);}
+  button.danger{
+    background:transparent;border:1px solid var(--sunburst);color:var(--sunburst);padding:7px 12px;border-radius:5px;
+    font-size:12px;cursor:pointer;font-family:'IBM Plex Mono',monospace;
+  }
+  button.danger:hover{background:var(--sunburst);color:var(--paper);}
+
+  /* Guitar cards, tagged like price tags on a shop wall */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+  .card{
+    background:var(--paper);border:1px solid var(--walnut);border-radius:10px;padding:18px;position:relative;
+    box-shadow:3px 3px 0 rgba(36,24,17,0.08);
+  }
+  .card .brand{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);}
+  .card h3{font-family:'Fraunces',serif;font-size:20px;margin:4px 0 2px;font-weight:600;}
+  .card .seri{font-size:12px;color:var(--ink-soft);margin-bottom:12px;}
+  .card .meta-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px dashed var(--paper-dim);}
+  .card .price{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;}
+  .stok-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 8px;border-radius:4px;}
+  .stok-ok{background:rgba(63,93,79,0.15);color:var(--pine);}
+  .stok-low{background:rgba(168,64,47,0.15);color:var(--sunburst);}
+  .card .actions{display:flex;gap:6px;margin-top:14px;}
+
+  /* Ledger table for transaksi */
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  thead th{
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink-soft);padding:10px 12px;border-bottom:2px solid var(--walnut);
+  }
+  tbody td{padding:12px;border-bottom:1px solid var(--paper-dim);}
+  tbody tr:hover{background:rgba(192,138,52,0.06);}
+  .num{font-family:'IBM Plex Mono',monospace;}
+
+  .empty{padding:40px 20px;text-align:center;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px dashed var(--paper-dim);border-radius:8px;}
+
+  /* Modal form */
+  .overlay{
+    display:none;position:fixed;inset:0;background:rgba(36,24,17,0.55);align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .overlay.active{display:flex;}
+  .modal{background:var(--paper);border-radius:12px;padding:28px;max-width:420px;width:100%;border:1px solid var(--walnut);}
+  .modal h3{font-family:'Fraunces',serif;font-size:22px;margin:0 0 18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em;}
+  .field input, .field select{
+    width:100%;padding:10px 12px;border:1px solid var(--walnut);border-radius:6px;background:#fff;font-family:'Inter',sans-serif;font-size:14px;
+  }
+  .modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+  .msg{font-size:13px;padding:10px 12px;border-radius:6px;margin-bottom:14px;font-family:'IBM Plex Mono',monospace;}
+  .msg.error{background:rgba(168,64,47,0.12);color:var(--sunburst);}
+  .msg.success{background:rgba(63,93,79,0.12);color:var(--pine);}
+
+  footer{max-width:1100px;margin:0 auto;padding:0 32px 40px;color:var(--ink-soft);font-size:12px;font-family:'IBM Plex Mono',monospace;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div>
+      <div class="headstock-label">SonGuitar &middot; db_penjualan</div>
+      <h1>Katalog & Ledger</h1>
+      <p>Antarmuka sederhana untuk API Laravel — kelola stok gitar dan catat transaksi penjualan.</p>
+    </div>
+    <div class="status-pill"><span class="dot" id="statusDot"></span><span id="statusText">memeriksa koneksi API…</span></div>
+  </div>
+</header>
+<div class="frets"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<nav>
+  <button class="tab active" data-tab="gitars">Katalog Gitar</button>
+  <button class="tab" data-tab="transaksis">Ledger Transaksi</button>
+  <button class="tab" data-tab="settings">Pengaturan API</button>
+</nav>
+
+<main>
+
+  <!-- GITARS -->
+  <section id="tab-gitars" class="active">
+    <div class="panel-title">
+      <div><span class="eyebrow">Tabel: gitars</span><h2>Stok Gitar</h2></div>
+      <button class="primary" onclick="openGitarForm()">+ Tambah Gitar</button>
+    </div>
+    <div id="gitarGrid" class="grid"></div>
+    <div id="gitarEmpty" class="empty" style="display:none;">Belum ada data, atau server belum menyala.</div>
+  </section>
+
+  <!-- TRANSAKSIS -->
+  <section id="tab-transaksis">
+    <div class="panel-title">
+      <div><span class="eyebrow">Tabel: transaksis</span><h2>Riwayat Transaksi</h2></div>
+      <button class="primary" onclick="openTransaksiForm()">+ Catat Pembelian</button>
+    </div>
+    <table id="transaksiTable">
+      <thead>
+        <tr><th>#</th><th>Gitar</th><th>Pembeli</th><th>Jumlah</th><th>Total</th><th>Tanggal</th><th></th></tr>
+      </thead>
+      <tbody id="transaksiBody"></tbody>
+    </table>
+    <div id="transaksiEmpty" class="empty" style="display:none;">Belum ada transaksi tercatat.</div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings">
+    <div class="panel-title">
+      <div><span class="eyebrow">Koneksi</span><h2>Alamat API</h2></div>
+    </div>
+    <div class="field" style="max-width:420px;">
+      <label>Base URL Laravel</label>
+      <input id="apiBaseInput" type="text" value="http://127.0.0.1:8000/api">
+    </div>
+    <button class="primary" onclick="saveApiBase()">Simpan & Cek Koneksi</button>
+    <p style="font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--ink-soft);margin-top:18px;max-width:560px;line-height:1.6;">
+      Kalau muncul error koneksi meski server sudah `php artisan serve`, kemungkinan besar itu masalah CORS —
+      Laravel perlu diatur agar mengizinkan akses dari halaman web ini. Lihat catatan di chat untuk cara mengaktifkannya.
+    </p>
+  </section>
+
+</main>
+
+<!-- MODAL: Gitar Form -->
+<div class="overlay" id="gitarOverlay">
+  <div class="modal">
+    <h3 id="gitarFormTitle">Tambah Gitar</h3>
+    <div id="gitarMsg"></div>
+    <input type="hidden" id="gitarId">
+    <div class="field"><label>Nama</label><input id="gitarNama" placeholder="Stratocaster"></div>
+    <div class="field"><label>Seri</label><input id="gitarSeri" placeholder="American Professional II"></div>
+    <div class="field"><label>Brand</label><input id="gitarBrand" placeholder="Fender"></div>
+    <div class="field"><label>Ukuran</label><input id="gitarUkuran" placeholder="Full Size"></div>
+    <div class="field"><label>Harga (Rp)</label><input id="gitarHarga" type="number" placeholder="25000000"></div>
+    <div class="field"><label>Stok</label><input id="gitarStok" type="number" placeholder="5"></div>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeGitarForm()">Batal</button>
+      <button class="primary" onclick="submitGitar()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Transaksi Form -->
+<div class="overlay" id="transaksiOverlay">
+  <div class="modal">
+    <h3>Catat Pembelian</h3>
+    <div id="transaksiMsg"></div>
+    <div class="field">
+      <label>Gitar</label>
+      <select id="transGitarId"></select>
+    </div>
+    <div class="field"><label>Nama Pembeli</label><input id="transPembeli" placeholder="Budi"></div>
+    <div class="field"><label>Jumlah</label><input id="transJumlah" type="number" min="1" value="1"></div>
+    <div class="modal-actions">
+      <button class="ghost" onclick="closeTransaksiForm()">Batal</button>
+      <button class="primary" onclick="submitTransaksi()">Proses Pembelian</button>
+    </div>
+  </div>
+</div>
+
+<footer>SonGuitar &mdash; dibuat untuk Tugas 1 & 2, Back End Mobile Development</footer>
+
+<script>
+let API_BASE = localStorage.getItem('songuitar_api') || 'http://127.0.0.1:8000/api';
+document.getElementById('apiBaseInput').value = API_BASE;
+
+// ---------- TAB SWITCHING ----------
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('main section').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+  });
+});
+
+function saveApiBase(){
+  API_BASE = document.getElementById('apiBaseInput').value.trim().replace(/\/$/,'');
+  localStorage.setItem('songuitar_api', API_BASE);
+  checkConnection();
+  loadGitars();
+  loadTransaksis();
+}
+
+async function checkConnection(){
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  try{
+    const res = await fetch(API_BASE + '/gitars');
+    if(!res.ok) throw new Error();
+    dot.classList.add('live');
+    text.textContent = 'terhubung ke API';
+  }catch(e){
+    dot.classList.remove('live');
+    text.textContent = 'tidak bisa konek ke API';
+  }
+}
+
+// ---------- GITARS ----------
+let gitarsCache = [];
+
+async function loadGitars(){
+  const grid = document.getElementById('gitarGrid');
+  const empty = document.getElementById('gitarEmpty');
+  try{
+    const res = await fetch(API_BASE + '/gitars');
+    const data = await res.json();
+    gitarsCache = data;
+    if(!data.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    grid.innerHTML = data.map(g => `
+      <div class="card">
+        <div class="brand">${g.brand}</div>
+        <h3>${g.nama}</h3>
+        <div class="seri">${g.seri} &middot; ${g.ukuran}</div>
+        <div class="meta-row">
+          <span class="price">Rp ${Number(g.harga).toLocaleString('id-ID')}</span>
+          <span class="stok-tag ${g.stok > 2 ? 'stok-ok' : 'stok-low'}">stok ${g.stok}</span>
+        </div>
+        <div class="actions">
+          <button class="ghost" onclick='openGitarForm(${JSON.stringify(g)})'>Edit</button>
+          <button class="danger" onclick="deleteGitar(${g.id})">Hapus</button>
+        </div>
+      </div>
+    `).join('');
+    populateGitarSelect();
+  }catch(e){
+    grid.innerHTML=''; empty.style.display='block';
+    empty.textContent = 'Gagal memuat data — cek server Laravel & pengaturan API.';
+  }
+  checkConnection();
+}
+
+function openGitarForm(g){
+  document.getElementById('gitarMsg').innerHTML='';
+  if(g){
+    document.getElementById('gitarFormTitle').textContent = 'Edit Gitar';
+    document.getElementById('gitarId').value = g.id;
+    document.getElementById('gitarNama').value = g.nama;
+    document.getElementById('gitarSeri').value = g.seri;
+    document.getElementById('gitarBrand').value = g.brand;
+    document.getElementById('gitarUkuran').value = g.ukuran;
+    document.getElementById('gitarHarga').value = g.harga;
+    document.getElementById('gitarStok').value = g.stok;
+  }else{
+    document.getElementById('gitarFormTitle').textContent = 'Tambah Gitar';
+    ['gitarId','gitarNama','gitarSeri','gitarBrand','gitarUkuran','gitarHarga','gitarStok'].forEach(id=>document.getElementById(id).value='');
+  }
+  document.getElementById('gitarOverlay').classList.add('active');
+}
+function closeGitarForm(){ document.getElementById('gitarOverlay').classList.remove('active'); }
+
+async function submitGitar(){
+  const id = document.getElementById('gitarId').value;
+  const payload = {
+    nama: document.getElementById('gitarNama').value,
+    seri: document.getElementById('gitarSeri').value,
+    brand: document.getElementById('gitarBrand').value,
+    ukuran: document.getElementById('gitarUkuran').value,
+    harga: Number(document.getElementById('gitarHarga').value),
+    stok: Number(document.getElementById('gitarStok').value),
+  };
+  const msg = document.getElementById('gitarMsg');
+  try{
+    const res = await fetch(API_BASE + '/gitars' + (id ? '/'+id : ''), {
+      method: id ? 'PUT' : 'POST',
+      headers: {'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){
+      const err = await res.json();
+      msg.innerHTML = `<div class="msg error">${err.message || 'Gagal menyimpan data.'}</div>`;
+      return;
+    }
+    closeGitarForm();
+    loadGitars();
+  }catch(e){
+    msg.innerHTML = `<div class="msg error">Tidak bisa menghubungi server. Cek apakah php artisan serve aktif.</div>`;
+  }
+}
+
+async function deleteGitar(id){
+  if(!confirm('Hapus gitar ini? Semua transaksi terkait juga akan ikut terhapus.')) return;
+  await fetch(API_BASE + '/gitars/' + id, { method:'DELETE' });
+  loadGitars();
+}
+
+// ---------- TRANSAKSIS ----------
+function populateGitarSelect(){
+  const sel = document.getElementById('transGitarId');
+  sel.innerHTML = gitarsCache.map(g => `<option value="${g.id}">${g.nama} — stok ${g.stok}</option>`).join('');
+}
+
+async function loadTransaksis(){
+  const body = document.getElementById('transaksiBody');
+  const empty = document.getElementById('transaksiEmpty');
+  try{
+    const res = await fetch(API_BASE + '/transaksis');
+    const data = await res.json();
+    if(!data.length){ body.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    body.innerHTML = data.map(t => `
+      <tr>
+        <td class="num">${t.id}</td>
+        <td>${t.gitar ? t.gitar.nama : '—'}</td>
+        <td>${t.nama_pembeli}</td>
+        <td class="num">${t.jumlah}</td>
+        <td class="num">Rp ${Number(t.total_harga).toLocaleString('id-ID')}</td>
+        <td class="num">${new Date(t.created_at).toLocaleDateString('id-ID')}</td>
+        <td><button class="danger" onclick="deleteTransaksi(${t.id})">Batalkan</button></td>
+      </tr>
+    `).join('');
+  }catch(e){
+    body.innerHTML=''; empty.style.display='block';
+    empty.textContent = 'Gagal memuat data transaksi.';
+  }
+}
+
+function openTransaksiForm(){
+  document.getElementById('transaksiMsg').innerHTML='';
+  document.getElementById('transPembeli').value='';
+  document.getElementById('transJumlah').value=1;
+  populateGitarSelect();
+  document.getElementById('transaksiOverlay').classList.add('active');
+}
+function closeTransaksiForm(){ document.getElementById('transaksiOverlay').classList.remove('active'); }
+
+async function submitTransaksi(){
+  const payload = {
+    gitar_id: Number(document.getElementById('transGitarId').value),
+    nama_pembeli: document.getElementById('transPembeli').value,
+    jumlah: Number(document.getElementById('transJumlah').value),
+  };
+  const msg = document.getElementById('transaksiMsg');
+  try{
+    const res = await fetch(API_BASE + '/transaksis', {
+      method:'POST',
+      headers: {'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){
+      const err = await res.json();
+      msg.innerHTML = `<div class="msg error">${err.message || 'Transaksi ditolak.'}</div>`;
+      return;
+    }
+    closeTransaksiForm();
+    loadGitars();
+    loadTransaksis();
+  }catch(e){
+    msg.innerHTML = `<div class="msg error">Tidak bisa menghubungi server.</div>`;
+  }
+}
+
+async function deleteTransaksi(id){
+  if(!confirm('Batalkan transaksi ini? Stok gitar akan dikembalikan.')) return;
+  await fetch(API_BASE + '/transaksis/' + id, { method:'DELETE' });
+  loadGitars();
+  loadTransaksis();
+}
+
+// ---------- INIT ----------
+checkConnection();
+loadGitars();
+loadTransaksis();
+</script>
+
+</body>
+</html>
