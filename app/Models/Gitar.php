@@ -21,5 +21,6 @@ class Gitar extends Model
         'ukuran',
         'harga',
         'stok',
+        'gambar'
     ];
 }

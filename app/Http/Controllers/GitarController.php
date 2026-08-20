@@ -24,6 +24,7 @@ class GitarController extends Controller
             'ukuran' => 'required|string|max:255',
             'harga'  => 'required|integer|min:0',
             'stok'   => 'required|integer|min:0',
+            'gambar' => 'sometimes|nullable|string',
         ]);
 
         $gitar = Gitar::create($validated);
@@ -47,12 +48,14 @@ class GitarController extends Controller
             'ukuran' => 'sometimes|required|string|max:255',
             'harga'  => 'sometimes|required|integer|min:0',
             'stok'   => 'sometimes|required|integer|min:0',
+            'gambar' => 'sometimes|nullable|string',
         ]);
 
         $gitar->update($validated);
 
         return response()->json($gitar);
     }
+
 
     // DELETE /api/gitars/{id} -> hapus data
     public function destroy(Gitar $gitar)

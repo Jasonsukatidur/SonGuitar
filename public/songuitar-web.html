@@ -96,8 +96,18 @@
   /* Guitar cards, tagged like price tags on a shop wall */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
   .card{
-    background:var(--paper);border:1px solid var(--walnut);border-radius:10px;padding:18px;position:relative;
-    box-shadow:3px 3px 0 rgba(36,24,17,0.08);
+    background:var(--paper);border:1px solid var(--walnut);border-radius:10px;padding:0;position:relative;
+    box-shadow:3px 3px 0 rgba(36,24,17,0.08);overflow:hidden;
+  }
+  .card .card-body{padding:18px;}
+  .card .thumb{
+    width:100%;height:150px;object-fit:cover;display:block;
+    background:var(--paper-dim);border-bottom:1px solid var(--walnut);
+  }
+  .card .thumb-placeholder{
+    width:100%;height:150px;display:flex;align-items:center;justify-content:center;
+    background:var(--paper-dim);border-bottom:1px solid var(--walnut);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
   }
   .card .brand{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);}
   .card h3{font-family:'Fraunces',serif;font-size:20px;margin:4px 0 2px;font-weight:600;}
@@ -216,6 +226,7 @@
     <div class="field"><label>Seri</label><input id="gitarSeri" placeholder="American Professional II"></div>
     <div class="field"><label>Brand</label><input id="gitarBrand" placeholder="Fender"></div>
     <div class="field"><label>Ukuran</label><input id="gitarUkuran" placeholder="Full Size"></div>
+    <div class="field"><label>URL Gambar (opsional)</label><input id="gitarGambar" placeholder="https://..."></div>
     <div class="field"><label>Harga (Rp)</label><input id="gitarHarga" type="number" placeholder="25000000"></div>
     <div class="field"><label>Stok</label><input id="gitarStok" type="number" placeholder="5"></div>
     <div class="modal-actions">
@@ -295,16 +306,22 @@ async function loadGitars(){
     empty.style.display='none';
     grid.innerHTML = data.map(g => `
       <div class="card">
-        <div class="brand">${g.brand}</div>
-        <h3>${g.nama}</h3>
-        <div class="seri">${g.seri} &middot; ${g.ukuran}</div>
-        <div class="meta-row">
-          <span class="price">Rp ${Number(g.harga).toLocaleString('id-ID')}</span>
-          <span class="stok-tag ${g.stok > 2 ? 'stok-ok' : 'stok-low'}">stok ${g.stok}</span>
-        </div>
-        <div class="actions">
-          <button class="ghost" onclick='openGitarForm(${JSON.stringify(g)})'>Edit</button>
-          <button class="danger" onclick="deleteGitar(${g.id})">Hapus</button>
+        ${g.gambar
+          ? `<img class="thumb" src="${g.gambar}" alt="${g.nama}" onerror="this.outerHTML='<div class=&quot;thumb-placeholder&quot;>Gambar tidak dapat dimuat</div>'">`
+          : `<div class="thumb-placeholder">Belum ada gambar</div>`
+        }
+        <div class="card-body">
+          <div class="brand">${g.brand}</div>
+          <h3>${g.nama}</h3>
+          <div class="seri">${g.seri} &middot; ${g.ukuran}</div>
+          <div class="meta-row">
+            <span class="price">Rp ${Number(g.harga).toLocaleString('id-ID')}</span>
+            <span class="stok-tag ${g.stok > 2 ? 'stok-ok' : 'stok-low'}">stok ${g.stok}</span>
+          </div>
+          <div class="actions">
+            <button class="ghost" onclick='openGitarForm(${JSON.stringify(g)})'>Edit</button>
+            <button class="danger" onclick="deleteGitar(${g.id})">Hapus</button>
+          </div>
         </div>
       </div>
     `).join('');
@@ -325,11 +342,12 @@ function openGitarForm(g){
     document.getElementById('gitarSeri').value = g.seri;
     document.getElementById('gitarBrand').value = g.brand;
     document.getElementById('gitarUkuran').value = g.ukuran;
+    document.getElementById('gitarGambar').value = g.gambar || '';
     document.getElementById('gitarHarga').value = g.harga;
     document.getElementById('gitarStok').value = g.stok;
   }else{
     document.getElementById('gitarFormTitle').textContent = 'Tambah Gitar';
-    ['gitarId','gitarNama','gitarSeri','gitarBrand','gitarUkuran','gitarHarga','gitarStok'].forEach(id=>document.getElementById(id).value='');
+    ['gitarId','gitarNama','gitarSeri','gitarBrand','gitarUkuran','gitarGambar','gitarHarga','gitarStok'].forEach(id=>document.getElementById(id).value='');
   }
   document.getElementById('gitarOverlay').classList.add('active');
 }
@@ -342,6 +360,7 @@ async function submitGitar(){
     seri: document.getElementById('gitarSeri').value,
     brand: document.getElementById('gitarBrand').value,
     ukuran: document.getElementById('gitarUkuran').value,
+    gambar: document.getElementById('gitarGambar').value || null,
     harga: Number(document.getElementById('gitarHarga').value),
     stok: Number(document.getElementById('gitarStok').value),
   };

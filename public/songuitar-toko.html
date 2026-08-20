@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SonGuitar — Toko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --walnut-dark:#241811; --walnut:#3a2a1c; --paper:#f2e8d5; --paper-dim:#e6d8bd;
+    --brass:#c08a34; --brass-bright:#e0a94a; --sunburst:#a8402f; --pine:#3f5d4f;
+    --ink:#241811; --ink-soft:#6b5a45;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(192,138,52,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(63,93,79,0.06), transparent 40%);
+  }
+  .frets{ display:flex;align-items:stretch;height:14px;margin:0 auto;max-width:1100px;padding:0 32px; }
+  .frets span{ flex:1;border-right:2px solid var(--walnut);opacity:.25; }
+  .frets span:nth-child(1){flex:2.2;} .frets span:nth-child(2){flex:1.9;}
+  .frets span:nth-child(3){flex:1.6;} .frets span:nth-child(4){flex:1.35;}
+  .frets span:nth-child(5){flex:1.15;} .frets span:nth-child(6){flex:1;}
+  .frets span:nth-child(7){flex:0.88;} .frets span:last-child{border-right:none;}
+
+  header{ background:var(--walnut-dark);color:var(--paper);padding:38px 32px 26px; }
+  header .inner{max-width:1100px;margin:0 auto;}
+  .headstock-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass-bright);margin-bottom:6px;}
+  h1{font-family:'Fraunces',serif;font-size:44px;font-weight:600;margin:0;letter-spacing:-0.5px;}
+  header p{color:var(--paper-dim);margin:6px 0 0;font-size:15px;max-width:520px;}
+
+  main{max-width:1100px;margin:0 auto;padding:28px 32px 80px;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;}
+  .card{
+    background:var(--paper);border:1px solid var(--walnut);border-radius:10px;padding:0;position:relative;
+    box-shadow:3px 3px 0 rgba(36,24,17,0.08);overflow:hidden;cursor:pointer;transition:transform .12s;
+  }
+  .card:hover{transform:translateY(-2px);}
+  .card .card-body{padding:18px;}
+  .thumb{ width:100%;height:170px;object-fit:cover;display:block;background:var(--paper-dim);border-bottom:1px solid var(--walnut); }
+  .thumb-placeholder{
+    width:100%;height:170px;display:flex;align-items:center;justify-content:center;
+    background:var(--paper-dim);border-bottom:1px solid var(--walnut);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);
+  }
+  .card .brand{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);}
+  .card h3{font-family:'Fraunces',serif;font-size:20px;margin:4px 0 2px;font-weight:600;}
+  .card .seri{font-size:12px;color:var(--ink-soft);margin-bottom:12px;}
+  .card .meta-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px dashed var(--paper-dim);}
+  .card .price{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;}
+  .stok-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 8px;border-radius:4px;}
+  .stok-ok{background:rgba(63,93,79,0.15);color:var(--pine);}
+  .stok-low{background:rgba(168,64,47,0.15);color:var(--sunburst);}
+  .stok-habis{background:rgba(168,64,47,0.15);color:var(--sunburst);}
+
+  .empty{padding:40px 20px;text-align:center;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:13px;border:1px dashed var(--paper-dim);border-radius:8px;}
+
+  /* Product detail page */
+  .detail-overlay{ display:none;position:fixed;inset:0;background:var(--paper);z-index:60;overflow-y:auto; }
+  .detail-overlay.active{display:block;}
+  .detail-back{ position:sticky;top:0;background:var(--paper);padding:16px 32px;border-bottom:1px solid var(--paper-dim);z-index:2; }
+  .detail-back button{
+    background:none;border:none;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);
+    cursor:pointer;display:flex;align-items:center;gap:6px;
+  }
+  .detail-wrap{max-width:1000px;margin:0 auto;padding:36px 32px 80px;display:grid;grid-template-columns:1fr 1fr;gap:48px;}
+  @media (max-width: 720px){ .detail-wrap{grid-template-columns:1fr;} }
+  .detail-img{width:100%;border-radius:12px;border:1px solid var(--walnut);background:var(--paper-dim);}
+  .detail-img-placeholder{
+    width:100%;aspect-ratio:1;border-radius:12px;border:1px solid var(--walnut);background:var(--paper-dim);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);font-family:'IBM Plex Mono',monospace;font-size:13px;
+  }
+  .detail-brand{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-bottom:6px;}
+  .detail-title{font-family:'Fraunces',serif;font-size:36px;font-weight:600;margin:0 0 4px;line-height:1.1;}
+  .detail-sub{color:var(--ink-soft);font-size:14px;margin-bottom:18px;}
+  .detail-price{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;margin-bottom:4px;}
+  .detail-stock{font-family:'IBM Plex Mono',monospace;font-size:12px;margin-bottom:24px;}
+  .detail-stock.ok{color:var(--pine);}
+  .detail-stock.low{color:var(--sunburst);}
+  .qty-row{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
+  .qty-row label{font-family:'IBM Plex Mono',monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);}
+  .qty-control{display:flex;align-items:center;border:1px solid var(--walnut);border-radius:6px;overflow:hidden;}
+  .qty-control button{ width:36px;height:36px;background:var(--paper-dim);border:none;font-size:16px;cursor:pointer;color:var(--ink); }
+  .qty-control button:hover{background:var(--brass-bright);}
+  .qty-control span{width:44px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:15px;}
+  .buyer-input{
+    width:100%;padding:11px 12px;border:1px solid var(--walnut);border-radius:6px;background:#fff;
+    font-family:'Inter',sans-serif;font-size:14px;margin-bottom:16px;
+  }
+  .btn-buy{
+    width:100%;background:var(--brass);color:var(--walnut-dark);border:none;padding:15px;border-radius:6px;
+    font-family:'Inter',sans-serif;font-weight:600;font-size:15px;cursor:pointer;
+  }
+  .btn-buy:hover{background:var(--brass-bright);}
+  .btn-buy:disabled{opacity:.5;cursor:not-allowed;}
+  .msg{font-size:13px;padding:10px 12px;border-radius:6px;margin-bottom:14px;font-family:'IBM Plex Mono',monospace;}
+  .msg.error{background:rgba(168,64,47,0.12);color:var(--sunburst);}
+  .msg.success{background:rgba(63,93,79,0.12);color:var(--pine);}
+
+  footer{max-width:1100px;margin:0 auto;padding:0 32px 40px;color:var(--ink-soft);font-size:12px;font-family:'IBM Plex Mono',monospace;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div class="headstock-label">SonGuitar &middot; Toko</div>
+    <h1>Katalog Gitar</h1>
+    <p>Pilih gitar yang kamu suka, lihat detailnya, lalu langsung beli di sini.</p>
+  </div>
+</header>
+<div class="frets"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<main>
+  <div id="gitarGrid" class="grid"></div>
+  <div id="gitarEmpty" class="empty" style="display:none;">Belum ada gitar yang dijual, atau server sedang tidak aktif.</div>
+</main>
+
+<footer>SonGuitar &mdash; Halaman Toko untuk Pembeli</footer>
+
+<!-- PRODUCT DETAIL PAGE -->
+<div class="detail-overlay" id="detailOverlay">
+  <div class="detail-back">
+    <button onclick="closeDetail()">&larr; Kembali ke katalog</button>
+  </div>
+  <div class="detail-wrap">
+    <div id="detailImageWrap"></div>
+    <div>
+      <div class="detail-brand" id="detailBrand"></div>
+      <h1 class="detail-title" id="detailTitle"></h1>
+      <div class="detail-sub" id="detailSub"></div>
+      <div class="detail-price" id="detailPrice"></div>
+      <div class="detail-stock" id="detailStock"></div>
+
+      <div class="qty-row">
+        <label>Jumlah</label>
+        <div class="qty-control">
+          <button onclick="changeQty(-1)">&minus;</button>
+          <span id="qtyValue">1</span>
+          <button onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <input class="buyer-input" id="buyerName" placeholder="Nama pembeli">
+      <div id="detailMsg"></div>
+      <button class="btn-buy" id="btnBuyNow" onclick="beliSekarang()">Beli Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Alamat API — samakan dengan alamat server Laravel kamu
+const API_BASE = localStorage.getItem('songuitar_api') || 'http://127.0.0.1:8000/api';
+
+let gitarsCache = [];
+
+async function loadGitars(){
+  const grid = document.getElementById('gitarGrid');
+  const empty = document.getElementById('gitarEmpty');
+  try{
+    const res = await fetch(API_BASE + '/gitars');
+    const data = await res.json();
+    gitarsCache = data;
+    if(!data.length){ grid.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+    grid.innerHTML = data.map(g => `
+      <div class="card" onclick='openDetail(${JSON.stringify(g)})'>
+        ${g.gambar
+          ? `<img class="thumb" src="${g.gambar}" alt="${g.nama}" onerror="this.outerHTML='<div class=&quot;thumb-placeholder&quot;>Gambar tidak dapat dimuat</div>'">`
+          : `<div class="thumb-placeholder">Belum ada gambar</div>`
+        }
+        <div class="card-body">
+          <div class="brand">${g.brand}</div>
+          <h3>${g.nama}</h3>
+          <div class="seri">${g.seri} &middot; ${g.ukuran}</div>
+          <div class="meta-row">
+            <span class="price">Rp ${Number(g.harga).toLocaleString('id-ID')}</span>
+            <span class="stok-tag ${g.stok === 0 ? 'stok-habis' : (g.stok > 2 ? 'stok-ok' : 'stok-low')}">${g.stok === 0 ? 'habis' : 'stok ' + g.stok}</span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }catch(e){
+    grid.innerHTML=''; empty.style.display='block';
+    empty.textContent = 'Gagal memuat data — cek server Laravel & pengaturan API.';
+  }
+}
+
+// ---------- PRODUCT DETAIL PAGE ----------
+let detailGitar = null;
+let detailQty = 1;
+
+function openDetail(g){
+  detailGitar = g;
+  detailQty = 1;
+  document.getElementById('qtyValue').textContent = '1';
+  document.getElementById('buyerName').value = '';
+  document.getElementById('detailMsg').innerHTML = '';
+
+  document.getElementById('detailImageWrap').innerHTML = g.gambar
+    ? `<img class="detail-img" src="${g.gambar}" alt="${g.nama}" onerror="this.outerHTML='<div class=&quot;detail-img-placeholder&quot;>Gambar tidak dapat dimuat</div>'">`
+    : `<div class="detail-img-placeholder">Belum ada gambar</div>`;
+
+  document.getElementById('detailBrand').textContent = g.brand;
+  document.getElementById('detailTitle').textContent = g.nama;
+  document.getElementById('detailSub').textContent = `${g.seri} · ${g.ukuran}`;
+  document.getElementById('detailPrice').textContent = `Rp ${Number(g.harga).toLocaleString('id-ID')}`;
+
+  const stockEl = document.getElementById('detailStock');
+  if (g.stok > 0){
+    stockEl.textContent = `Stok tersedia: ${g.stok}`;
+    stockEl.className = 'detail-stock ' + (g.stok > 2 ? 'ok' : 'low');
+    document.getElementById('btnBuyNow').disabled = false;
+    document.getElementById('btnBuyNow').textContent = 'Beli Sekarang';
+  } else {
+    stockEl.textContent = 'Stok habis';
+    stockEl.className = 'detail-stock low';
+    document.getElementById('btnBuyNow').disabled = true;
+    document.getElementById('btnBuyNow').textContent = 'Stok Habis';
+  }
+
+  document.getElementById('detailOverlay').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function closeDetail(){
+  document.getElementById('detailOverlay').classList.remove('active');
+  detailGitar = null;
+}
+
+function changeQty(delta){
+  if (!detailGitar) return;
+  const next = detailQty + delta;
+  if (next < 1 || next > detailGitar.stok) return;
+  detailQty = next;
+  document.getElementById('qtyValue').textContent = detailQty;
+}
+
+async function beliSekarang(){
+  const msg = document.getElementById('detailMsg');
+  const nama = document.getElementById('buyerName').value.trim();
+
+  if (!nama){
+    msg.innerHTML = `<div class="msg error">Nama pembeli wajib diisi.</div>`;
+    return;
+  }
+
+  const payload = {
+    gitar_id: detailGitar.id,
+    nama_pembeli: nama,
+    jumlah: detailQty,
+  };
+
+  try{
+    const res = await fetch(API_BASE + '/transaksis', {
+      method:'POST',
+      headers: {'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){
+      const err = await res.json();
+      msg.innerHTML = `<div class="msg error">${err.message || 'Transaksi ditolak.'}</div>`;
+      return;
+    }
+    msg.innerHTML = `<div class="msg success">Pembelian berhasil! Terima kasih sudah berbelanja.</div>`;
+    await loadGitars();
+    setTimeout(closeDetail, 1200);
+  }catch(e){
+    msg.innerHTML = `<div class="msg error">Tidak bisa menghubungi server.</div>`;
+  }
+}
+
+// ---------- INIT ----------
+loadGitars();
+</script>
+
+</body>
+</html>
